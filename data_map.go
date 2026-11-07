@@ -1,7 +1,7 @@
 package record
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"maps"
 	"reflect"
@@ -55,7 +55,7 @@ func MapToData(target any, src map[string]any) error {
 	if err != nil {
 		return fmt.Errorf("record: marshal data map: %w", err)
 	}
-	if err = json.Unmarshal(b, target); err != nil {
+	if err = json.Unmarshal(b, target, json.MatchCaseInsensitiveNames(true)); err != nil {
 		return fmt.Errorf("record: unmarshal data into %T: %w", target, err)
 	}
 	return nil
