@@ -1,7 +1,8 @@
 package record
 
 import (
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"maps"
 	"reflect"
@@ -17,12 +18,12 @@ func DataToMap(data any) (map[string]any, error) {
 	if m, ok := data.(map[string]any); ok {
 		return m, nil
 	}
-	b, err := json.Marshal(data)
+	b, err := json.Marshal(data, jsonv1.DefaultOptionsV1())
 	if err != nil {
 		return nil, fmt.Errorf("record: marshal data of type %T: %w", data, err)
 	}
 	m := map[string]any{}
-	if err = json.Unmarshal(b, &m); err != nil {
+	if err = json.Unmarshal(b, &m, jsonv1.DefaultOptionsV1()); err != nil {
 		return nil, fmt.Errorf("record: convert data of type %T to map: %w", data, err)
 	}
 	for _, r := range fieldTagRenames(reflect.TypeOf(data)) {
@@ -51,11 +52,11 @@ func MapToData(target any, src map[string]any) error {
 			delete(remapped, r.to)
 		}
 	}
-	b, err := json.Marshal(remapped)
+	b, err := json.Marshal(remapped, jsonv1.DefaultOptionsV1())
 	if err != nil {
 		return fmt.Errorf("record: marshal data map: %w", err)
 	}
-	if err = json.Unmarshal(b, target); err != nil {
+	if err = json.Unmarshal(b, target, jsonv1.DefaultOptionsV1()); err != nil {
 		return fmt.Errorf("record: unmarshal data into %T: %w", target, err)
 	}
 	return nil
